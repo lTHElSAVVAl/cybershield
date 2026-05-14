@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CyberShield — Тренажёр по кибербезопасности</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#060b14;--surface:#0d1520;--s2:#111d2e;--border:#1a2d45;--accent:#00d4ff;--a2:#ff3e6c;--a3:#39ff85;--text:#e8f4ff;--muted:#5a7a9a;--warn:#ffb300;--mono:'Space Mono',monospace;--sans:'Manrope',sans-serif;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,212,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+.wrap{max-width:880px;margin:0 auto;padding:0 20px;position:relative;z-index:1;}
+nav{border-bottom:1px solid var(--border);padding:15px 0;position:sticky;top:0;background:rgba(6,11,20,.95);backdrop-filter:blur(10px);z-index:100;}
+.nav-inner{max-width:880px;margin:0 auto;padding:0 20px;display:flex;align-items:center;justify-content:space-between;}
+.logo{font-family:var(--mono);font-size:17px;color:var(--accent);letter-spacing:2px;}
+.logo span{color:var(--a2);}
+.nav-stats{font-family:var(--mono);font-size:12px;color:var(--muted);display:flex;gap:18px;}
+.nav-stats b{color:var(--accent);}
+.phase{display:none;animation:fi .35s ease;}
+.phase.active{display:block;}
+@keyframes fi{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.hero{padding:65px 0 45px;text-align:center;}
+.badge{display:inline-block;font-family:var(--mono);font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--accent);border:1px solid rgba(0,212,255,.35);padding:5px 14px;margin-bottom:24px;animation:pb 2.5s ease-in-out infinite;}
+@keyframes pb{0%,100%{border-color:rgba(0,212,255,.35);}50%{border-color:rgba(0,212,255,.9);box-shadow:0 0 14px rgba(0,212,255,.18);}}
+.hero h1{font-size:clamp(26px,5.5vw,52px);font-weight:800;line-height:1.1;margin-bottom:18px;letter-spacing:-1px;}
+.hl{color:var(--accent);}
+.cur{animation:blink 1s step-end infinite;color:var(--a2);}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0;}}
+.hero p{font-size:15px;color:var(--muted);max-width:520px;margin:0 auto 32px;line-height:1.7;}
+.stats-row{display:flex;justify-content:center;gap:36px;margin-bottom:44px;flex-wrap:wrap;}
+.sn{font-family:var(--mono);font-size:24px;font-weight:700;color:var(--a2);display:block;}
+.sl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;}
+.sh{display:flex;align-items:center;gap:10px;margin-bottom:22px;}
+.sh h2{font-size:19px;font-weight:700;}
+.sn-badge{font-family:var(--mono);font-size:10px;color:var(--accent);background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.2);padding:3px 9px;white-space:nowrap;}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:36px;}
+.card{background:var(--surface);border:1px solid var(--border);padding:22px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden;}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--cc,var(--accent));transform:scaleX(0);transform-origin:left;transition:transform .3s;}
+.card:hover::before{transform:scaleX(1);}
+.card:hover{border-color:var(--cc,var(--accent));background:var(--s2);transform:translateY(-2px);}
+.ci{font-size:28px;margin-bottom:10px;display:block;}
+.card h3{font-size:14px;font-weight:700;margin-bottom:7px;}
+.card p{font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:12px;}
+.cm{display:flex;align-items:center;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--muted);}
+.diff{padding:2px 7px;font-size:9px;font-family:var(--mono);border:1px solid;text-transform:uppercase;letter-spacing:1px;}
+.de{color:var(--a3);border-color:var(--a3);}.dm{color:var(--warn);border-color:var(--warn);}.dh{color:var(--a2);border-color:var(--a2);}
+.pbar{height:3px;background:var(--border);margin-bottom:28px;}
+.pfill{height:100%;background:linear-gradient(90deg,var(--accent),var(--a2));transition:width .5s ease;}
+.sc-hdr{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:22px;flex-wrap:wrap;}
+.sc-ct{font-family:var(--mono);font-size:11px;color:var(--muted);white-space:nowrap;}
+.sc-box{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--a2);padding:24px;margin-bottom:18px;}
+.sc-type{font-family:var(--mono);font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--a2);margin-bottom:8px;}
+.sc-box h3{font-size:16px;font-weight:700;margin-bottom:10px;line-height:1.4;}
+.sc-box p{color:#b0c8e0;line-height:1.75;font-size:14px;}
+.msg{background:#0a1628;border:1px solid var(--border);padding:16px;margin-top:12px;font-family:var(--mono);font-size:12px;line-height:1.9;color:#90b8d4;}
+.mh{color:var(--muted);font-size:10px;margin-bottom:9px;padding-bottom:8px;border-bottom:1px solid var(--border);}
+.mh span{color:var(--a2);}
+.rf{color:var(--a2);font-weight:bold;}.sus{background:rgba(255,62,108,.1);padding:0 2px;}
+.choices{display:flex;flex-direction:column;gap:9px;}
+.cb{background:var(--surface);border:1px solid var(--border);padding:13px 16px;text-align:left;cursor:pointer;transition:all .2s;font-family:var(--sans);font-size:13px;color:var(--text);display:flex;align-items:flex-start;gap:11px;line-height:1.5;width:100%;}
+.cb:hover:not(:disabled){border-color:var(--accent);background:var(--s2);padding-left:20px;}
+.cb:disabled{cursor:default;}
+.cl{font-family:var(--mono);font-size:10px;color:var(--muted);min-width:16px;margin-top:2px;}
+.cb.ok{border-color:var(--a3);background:rgba(57,255,133,.06);}
+.cb.ok .cl{color:var(--a3);}
+.cb.no{border-color:var(--a2);background:rgba(255,62,108,.06);}
+.cb.no .cl{color:var(--a2);}
+.cb.dim{border-color:rgba(0,212,255,.1);opacity:.4;}
+.fb{margin-top:16px;padding:16px 20px;border-left:3px solid;display:none;animation:fi .3s ease;}
+.fb.show{display:block;}
+.fb.ok{border-color:var(--a3);background:rgba(57,255,133,.05);}
+.fb.no{border-color:var(--a2);background:rgba(255,62,108,.05);}
+.fbt{font-family:var(--mono);font-size:11px;font-weight:700;margin-bottom:7px;text-transform:uppercase;letter-spacing:1px;}
+.fb.ok .fbt{color:var(--a3);}.fb.no .fbt{color:var(--a2);}
+.fb p{font-size:13px;color:#b0c8e0;line-height:1.7;}
+.fact{margin-top:9px;padding:8px 12px;background:rgba(0,212,255,.05);border-left:2px solid var(--accent);font-size:11px;color:var(--muted);font-family:var(--mono);}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:12px 24px;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;border:none;transition:all .2s;}
+.bp{background:var(--accent);color:var(--bg);}.bp:hover{background:#33ddff;transform:translateY(-1px);box-shadow:0 0 18px rgba(0,212,255,.3);}
+.bs{background:transparent;color:var(--text);border:1px solid var(--border);}.bs:hover{border-color:var(--accent);color:var(--accent);}
+.brow{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap;}
+.cls{margin-bottom:26px;}
+.cls h3{font-size:12px;font-weight:700;margin-bottom:10px;color:var(--accent);font-family:var(--mono);text-transform:uppercase;letter-spacing:1px;}
+.ci-item{display:flex;align-items:flex-start;gap:11px;padding:11px 0;border-bottom:1px solid var(--border);cursor:pointer;}
+.cbox{width:19px;height:19px;border:2px solid var(--border);flex-shrink:0;transition:all .2s;display:flex;align-items:center;justify-content:center;margin-top:1px;}
+.ci-item.checked .cbox{border-color:var(--a3);background:var(--a3);}
+.ci-item.checked .cbox::after{content:'✓';color:var(--bg);font-size:11px;font-weight:700;}
+.ci-item.checked .ct{color:var(--muted);text-decoration:line-through;}
+.ct{font-size:13px;color:#b0c8e0;line-height:1.5;}
+.rc{width:140px;height:140px;border-radius:50%;border:4px solid;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 24px;}
+.rs{font-family:var(--mono);font-size:38px;font-weight:700;line-height:1;}
+.rl{font-size:10px;color:var(--muted);font-family:var(--mono);text-transform:uppercase;letter-spacing:1px;}
+.rlvl{font-family:var(--mono);font-size:12px;font-weight:700;text-align:center;margin-bottom:7px;letter-spacing:2px;text-transform:uppercase;}
+.rdesc{text-align:center;color:var(--muted);font-size:14px;max-width:480px;margin:0 auto 24px;line-height:1.7;}
+.rbk{background:var(--surface);border:1px solid var(--border);padding:20px;margin-bottom:20px;}
+.rbk h3{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:2px;color:var(--muted);margin-bottom:16px;}
+.bdi{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.bdl{font-size:12px;width:160px;flex-shrink:0;color:#b0c8e0;}
+.bdb{flex:1;height:5px;background:var(--border);}
+.bdf{height:100%;transition:width 1s ease .3s;}
+.bdv{font-family:var(--mono);font-size:10px;color:var(--muted);width:26px;text-align:right;}
+.tip{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);padding:13px 16px;font-size:13px;color:#b0c8e0;line-height:1.6;margin-bottom:9px;}
+.tip b{color:var(--accent);}
+footer{border-top:1px solid var(--border);padding:20px 0;margin-top:50px;text-align:center;}
+footer p{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:1px;}
+@media(max-width:580px){.stats-row{gap:18px;}.bdl{width:110px;font-size:11px;}.brow{flex-direction:column;}}
+
+/* ===== ИЦУ ТЕСТ ===== */
+.icu-q{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);padding:20px 22px;margin-bottom:14px;transition:border-color .2s;}
+.icu-q.answered{border-left-color:var(--a3);}
+.icu-qnum{font-family:var(--mono);font-size:9px;letter-spacing:2px;color:var(--accent);text-transform:uppercase;margin-bottom:8px;}
+.icu-q h3{font-size:15px;font-weight:700;margin-bottom:14px;line-height:1.4;}
+.icu-opts{display:flex;flex-direction:column;gap:7px;}
+.icu-opt{background:var(--bg);border:1px solid var(--border);padding:10px 14px;text-align:left;cursor:pointer;font-family:var(--sans);font-size:13px;color:var(--text);transition:all .2s;display:flex;align-items:center;gap:10px;width:100%;}
+.icu-opt:hover:not(.sel){border-color:var(--accent);background:var(--s2);}
+.icu-opt.sel{border-color:var(--accent);background:rgba(0,212,255,.08);color:var(--accent);}
+.icu-dot{width:8px;height:8px;border-radius:50%;background:var(--border);flex-shrink:0;transition:background .2s;}
+.icu-opt.sel .icu-dot{background:var(--accent);}
+.icu-score-bar{display:flex;align-items:center;gap:14px;margin-bottom:8px;}
+.icu-score-label{font-size:12px;color:#b0c8e0;flex:1;}
+.icu-score-pts{font-family:var(--mono);font-size:10px;color:var(--accent);}
+.icu-ring{position:relative;width:170px;height:170px;margin:0 auto 28px;}
+.icu-ring svg{width:170px;height:170px;transform:rotate(-90deg);}
+.icu-ring-bg{fill:none;stroke:var(--border);stroke-width:10;}
+.icu-ring-fill{fill:none;stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset 1.2s ease .2s;}
+.icu-ring-text{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.icu-ring-val{font-family:var(--mono);font-size:32px;font-weight:700;line-height:1;}
+.icu-ring-sub{font-size:9px;color:var(--muted);font-family:var(--mono);letter-spacing:2px;text-transform:uppercase;margin-top:4px;}
+.icu-cats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px;}
+.icu-cat{background:var(--surface);border:1px solid var(--border);padding:14px;}
+.icu-cat-title{font-family:var(--mono);font-size:9px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+.icu-cat-bar{height:4px;background:var(--border);margin-bottom:6px;}
+.icu-cat-fill{height:100%;transition:width 1s ease .3s;}
+.icu-cat-val{font-family:var(--mono);font-size:11px;}
+.icu-warn{background:rgba(255,179,0,.06);border:1px solid rgba(255,179,0,.3);border-left:3px solid var(--warn);padding:14px 16px;margin-bottom:10px;font-size:13px;color:#b0c8e0;line-height:1.6;}
+.icu-warn b{color:var(--warn);}
+@media(max-width:520px){.icu-cats{grid-template-columns:1fr;}}
+
+/* ===== СООТВЕТСТВИЯ ===== */
+.match-section{margin-bottom:32px;}
+.match-title{font-size:14px;font-weight:700;margin-bottom:6px;color:var(--text);}
+.match-desc{font-size:12px;color:var(--muted);margin-bottom:16px;line-height:1.6;}
+/* Drag-and-drop порядок */
+.sort-list{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;}
+.sort-item{background:var(--surface);border:1px solid var(--border);padding:12px 16px;display:flex;align-items:center;gap:12px;transition:all .2s;}
+.sort-btns{display:flex;flex-direction:column;gap:3px;margin-left:auto;flex-shrink:0;}
+.sort-btn{background:transparent;border:1px solid var(--border);color:var(--muted);font-size:10px;width:26px;height:22px;cursor:pointer;transition:all .15s;display:flex;align-items:center;justify-content:center;}
+.sort-btn:hover:not(:disabled){border-color:var(--accent);color:var(--accent);background:rgba(0,212,255,.08);}
+.sort-btn:disabled{opacity:.2;cursor:default;}
+.sort-text{font-size:13px;color:#b0c8e0;line-height:1.4;}
+.sort-num{font-family:var(--mono);font-size:11px;color:var(--accent);min-width:22px;font-weight:700;}
+/* Парные соответствия */
+.pairs-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;}
+.pair-term{background:var(--surface);border:1px solid var(--border);padding:10px 14px;font-size:13px;color:#b0c8e0;cursor:pointer;transition:all .2s;position:relative;}
+.pair-term.selected{border-color:var(--accent);background:rgba(0,212,255,.07);color:var(--accent);}
+.pair-term.matched{border-color:var(--a3);background:rgba(57,255,133,.06);cursor:default;}
+.pair-term.wrong{border-color:var(--a2);background:rgba(255,62,108,.06);animation:shake .3s ease;}
+.pair-def{background:var(--s2);border:1px solid var(--border);padding:10px 14px;font-size:12px;color:var(--muted);cursor:pointer;transition:all .2s;line-height:1.5;}
+.pair-def.selected{border-color:var(--accent);background:rgba(0,212,255,.07);color:var(--accent);}
+.pair-def.matched{border-color:var(--a3);background:rgba(57,255,133,.05);cursor:default;color:#b0c8e0;}
+.pair-def.wrong{border-color:var(--a2);animation:shake .3s ease;}
+@keyframes shake{0%,100%{transform:translateX(0);}25%{transform:translateX(-5px);}75%{transform:translateX(5px);}}
+.match-feedback{font-family:var(--mono);font-size:12px;padding:12px 16px;margin-top:10px;display:none;}
+.match-feedback.show{display:block;}
+.match-feedback.ok{background:rgba(57,255,133,.06);border-left:3px solid var(--a3);color:var(--a3);}
+.match-feedback.no{background:rgba(255,62,108,.06);border-left:3px solid var(--a2);color:var(--a2);}
+.match-check-btn{display:inline-flex;align-items:center;gap:7px;padding:10px 20px;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;border:1px solid var(--accent);background:transparent;color:var(--accent);transition:all .2s;margin-top:10px;}
+.match-check-btn:hover{background:rgba(0,212,255,.08);}
+.match-score{background:var(--surface);border:1px solid var(--border);padding:22px;text-align:center;margin-top:24px;}
+.match-score-val{font-family:var(--mono);font-size:42px;font-weight:700;color:var(--accent);display:block;line-height:1;}
+.match-score-lbl{font-size:12px;color:var(--muted);margin-top:6px;font-family:var(--mono);}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-inner">
+    <div class="logo">Cyber<span>Shield</span></div>
+    <div class="nav-stats"><span>ОЧКИ: <b id="nscore">0</b></span><span>ВЕРНО: <b id="ncorrect">0/0</b></span></div>
+  </div>
+</nav>
+
+<div id="ph-home" class="phase active">
+<div class="wrap">
+  <div class="hero">
+    <div class="badge">Интерактивный тренажёр · 2026</div>
+    <h1>Прокачай свой<br><span class="hl">цифровой иммунитет</span><span class="cur">_</span></h1>
+    <p>Научись распознавать фишинг, вишинг и дипфейки — через реальные сценарии, а не скучные лекции.</p>
+    <div class="stats-row">
+      <div><span class="sn">74%</span><span class="sl">атак — социнженерия</span></div>
+      <div><span class="sn">15 млрд</span><span class="sl">руб. потери от вишинга</span></div>
+      <div><span class="sn">71%</span><span class="sl">жертв сами дали доступ</span></div>
+    </div>
+  </div>
+  <div class="sh"><span class="sn-badge">МОДУЛИ</span><h2>Выбери тренировку</h2></div>
+  <div class="grid">
+    <div class="card" style="--cc:#ff3e6c" onclick="startModule('phishing')">
+      <span class="ci">🎣</span><h3>Фишинг и вишинг</h3>
+      <p>Письма, поддельные сайты, звонки из «банка». Самая частая угроза.</p>
+      <div class="cm"><span>7 сценариев</span><span class="diff de">Базовый</span></div>
+    </div>
+    <div class="card" style="--cc:#ffb300" onclick="startModule('social')">
+      <span class="ci">🧠</span><h3>Социальная инженерия</h3>
+      <p>Манипуляции через срочность, авторитет, страх и доверие.</p>
+      <div class="cm"><span>6 сценариев</span><span class="diff dm">Средний</span></div>
+    </div>
+    <div class="card" style="--cc:#a855f7" onclick="startModule('advanced')">
+      <span class="ci">🤖</span><h3>ИИ-угрозы и дипфейки</h3>
+      <p>Синтетические голоса, дипфейк-видео, ИИ-фишинг нового поколения.</p>
+      <div class="cm"><span>5 сценариев</span><span class="diff dh">Продвинутый</span></div>
+    </div>
+    <div class="card" style="--cc:#39ff85" onclick="startModule('checklist')">
+      <span class="ci">🛡️</span><h3>Аудит безопасности</h3>
+      <p>Чек-лист из 20 пунктов. Узнай свой Индекс цифровой уязвимости.</p>
+      <div class="cm"><span>20 пунктов</span><span class="diff de">Самодиагностика</span></div>
+    </div>
+    <div class="card" style="--cc:#00d4ff" onclick="startModule('icutest')">
+      <span class="ci">📊</span><h3>Тест на определение ИЦУ</h3>
+      <p>10 вопросов для точного расчёта Индекса цифровой уязвимости по 4 категориям.</p>
+      <div class="cm"><span>10 вопросов</span><span class="diff de">Диагностика</span></div>
+    </div>
+    <div class="card" style="--cc:#ff9500" onclick="startModule('matching')">
+      <span class="ci">🔗</span><h3>Задания на соответствие</h3>
+      <p>Расставь порядок действий и сопоставь термины с определениями.</p>
+      <div class="cm"><span>3 задания</span><span class="diff dm">Тренировка</span></div>
+    </div>
+  </div>
+  <div style="text-align:center;padding:8px 0 48px;"><p style="font-family:var(--mono);font-size:10px;color:var(--muted);">Проект «Цифровая иммунная система» · 10 класс · СОШ №11 г. Иркутск · 2026</p></div>
+</div>
+</div>
+
+<div id="ph-scenario" class="phase">
+<div class="wrap" style="padding-top:36px;padding-bottom:56px;">
+  <div class="pbar"><div class="pfill" id="pfill" style="width:0%"></div></div>
+  <div class="sc-hdr">
+    <div class="sh" style="margin-bottom:0;"><span class="sn-badge" id="mod-badge">МОДУЛЬ</span><h2 id="sc-title">Сценарий</h2></div>
+    <div class="sc-ct" id="sc-ct">1/5</div>
+  </div>
+  <div id="sc-body"></div>
+  <div class="fb" id="fb-box"></div>
+  <div class="brow" id="next-row" style="display:none;">
+    <button class="btn bp" id="next-btn" onclick="nextScenario()">Следующий →</button>
+    <button class="btn bs" onclick="goHome()">← Главная</button>
+  </div>
+</div>
+</div>
+
+<div id="ph-checklist" class="phase">
+<div class="wrap" style="padding-top:36px;padding-bottom:56px;">
+  <div class="sh"><span class="sn-badge">АУДИТ</span><h2>Паспорт цифровой безопасности</h2></div>
+  <p style="color:var(--muted);margin-bottom:24px;font-size:13px;line-height:1.7;">Отмечай только то, что выполняется <em>всегда</em>. Кликни на пункт для отметки. Честность = точный результат.</p>
+  <div id="cl-body"></div>
+  <div class="brow">
+    <button class="btn bp" onclick="showCheckResult()">Получить Индекс уязвимости</button>
+    <button class="btn bs" onclick="goHome()">← Назад</button>
+  </div>
+</div>
+</div>
+
+<div id="ph-icutest" class="phase">
+<div class="wrap" style="padding-top:36px;padding-bottom:56px;">
+  <div class="sh"><span class="sn-badge">ИЦУ</span><h2>Тест на определение ИЦУ</h2></div>
+  <p style="color:var(--muted);margin-bottom:8px;font-size:13px;line-height:1.7;">Ответь на 10 вопросов о своём поведении в сети. На основе ответов будет рассчитан твой <b style="color:var(--accent)">Индекс цифровой уязвимости (ИЦУ)</b>.</p>
+  <div id="icu-questions"></div>
+  <div class="brow">
+    <button class="btn bp" onclick="calcICU()">Рассчитать ИЦУ →</button>
+    <button class="btn bs" onclick="goHome()">← Назад</button>
+  </div>
+</div>
+</div>
+
+<div id="ph-matching" class="phase">
+<div class="wrap" style="padding-top:36px;padding-bottom:56px;">
+  <div class="sh"><span class="sn-badge">СООТВЕТСТВИЯ</span><h2>Задания на соответствие</h2></div>
+  <p style="color:var(--muted);margin-bottom:28px;font-size:13px;line-height:1.7;">Три задания: расстановка порядка действий перетаскиванием и сопоставление терминов с определениями.</p>
+  <div id="match-body"></div>
+  <div class="brow" style="margin-top:8px;">
+    <button class="btn bs" onclick="goHome()">← Назад</button>
+  </div>
+</div>
+</div>
+
+<div id="ph-result" class="phase">
+<div class="wrap" style="padding-top:36px;padding-bottom:56px;">
+  <div class="sh"><span class="sn-badge">РЕЗУЛЬТАТ</span><h2>Твой результат</h2></div>
+  <div id="res-body"></div>
+  <div class="brow">
+    <button class="btn bp" onclick="goHome()">← На главную</button>
+    <button class="btn bs" onclick="retryMod()">Пройти ещё раз</button>
+  </div>
+</div>
+</div>
+
+<footer><div class="wrap"><p>CYBERSHIELD · ТРЕНАЖЁР ПО КИБЕРБЕЗОПАСНОСТИ · 2026</p></div></footer>
+
+<script>
+const MODS={
+  phishing:{name:'ФИШИНГ',color:'#ff3e6c',items:[
+    {type:'Email',title:'Письмо от «Сбербанка»',text:'Пришло письмо. Изучи и выбери правильное действие.',
+     from:'sberbank-security@<rf>sber-protect.ru</rf>',subj:'⚠️ Ваш аккаунт заблокирован',
+     body:'Уважаемый клиент!<br><br>Наша система зафиксировала <sus>подозрительную активность</sus>.<br><br>Для разблокировки: <rf>http://sberbank-confirm-online.ru/login</rf><br><br>У вас <rf>24 часа</rf>, иначе счёт заблокируют навсегда.',
+     choices:[{t:'Перейти по ссылке и ввести данные',c:false},{t:'Позвонить в банк по номеру с обратной стороны карты',c:true},{t:'Написать ответ и попросить доказательства',c:false},{t:'Переслать письмо другу',c:false}],
+     ok:'Верно! Три красных флага: домен sber-protect.ru — не банк; ссылка ведёт на фейк; срочность «24 часа» — классическая манипуляция. Настоящий банк никогда не просит переходить по ссылкам.',
+     no:'Это фишинг! Всегда звони по номеру с карты, никогда — по контактам из письма.',
+     fact:'📊 В 2024 году заблокировано 43 000+ фишинговых сайтов. Каждый второй имитировал банки или Госуслуги.'},
+    {type:'Телефон',title:'Звонок из «службы безопасности»',text:'Незнакомый номер. Мужчина представляется сотрудником банка.',
+     from:'+7 (800) 555-XX-XX — Входящий',subj:'',
+     body:'«Дмитрий Петров, отдел безопасности Тинькофф.<br><br>Зафиксирована <rf>попытка списания 47 500 ₽</rf>.<br><br>Для отмены — <sus>продиктуйте код из SMS</sus> прямо сейчас. Не кладите трубку!»',
+     choices:[{t:'Продиктовать код — надо срочно спасти деньги',c:false},{t:'Попросить перезвонить позже',c:false},{t:'Завершить звонок и самостоятельно позвонить в банк по номеру с карты',c:true},{t:'Уточнить имя и табельный номер',c:false}],
+     ok:'Правильно! Код из SMS — твой «ключ». Настоящие сотрудники банка НИКОГДА его не запрашивают. Вешай трубку и звони сам.',
+     no:'Это вишинг! Код из SMS нельзя называть никому. Завершить звонок и позвонить в банк самостоятельно.',
+     fact:'📊 Схема «звонок из банка» принесла мошенникам в 2023 году свыше 15 млрд рублей.'},
+    {type:'Сайт',title:'Какие Госуслуги настоящие?',text:'Ищешь «госуслуги вход» в Google. Четыре ссылки — какая официальная?',
+     from:'Результаты поиска Google',subj:'',
+     body:'<rf>А) gosuslugi-cabinet.online</rf> — Личный кабинет [Реклама]<br><rf>Б) gosuslugi.net/login</rf> — Официальный портал<br><sus>В) gosuslugi.ru</sus> — Портал государственных услуг РФ<br><rf>Г) gosuslugi-ru.com</rf> — Быстрый вход',
+     choices:[{t:'А — первая рекламная ссылка',c:false},{t:'Б — есть слово gosuslugi',c:false},{t:'В — gosuslugi.ru — единственный настоящий домен',c:true},{t:'Г — быстрый вход удобнее',c:false}],
+     ok:'Верно! Только gosuslugi.ru. Суффиксы .net, .com, .online — тревога. Рекламу в поиске может купить кто угодно. Сохраняй важные сайты в закладки.',
+     no:'Правильный ответ — В: gosuslugi.ru. Рекламные ссылки могут быть куплены мошенниками.',
+     fact:'📊 Фишинг под Госуслуги — лидер в РФ. Ущерб от захвата аккаунтов в 2024 году превысил 2 млрд ₽.'},
+    {type:'Мессенджер',title:'SOS от «друга» в Telegram',text:'Сообщение от аккаунта твоего друга Саши — с его фото и именем.',
+     from:'Саша — Telegram',subj:'',
+     body:'«Привет! Попал в серьёзную ситуацию.<br><br>Можешь <sus>одолжить 5000 ₽</sus> до пятницы? Скину реквизиты.<br><br><rf>Очень срочно, пожалуйста!</rf>»',
+     choices:[{t:'Перевести — это же Саша, вижу его фото',c:false},{t:'Попросить объяснить ситуацию подробнее',c:false},{t:'Позвонить Саше по телефону и убедиться',c:true},{t:'Написать «приходи лично»',c:false}],
+     ok:'Верно! Аккаунт с фото друга может быть взломан или клонирован. Единственная верификация — голосовой звонок.',
+     no:'Аккаунт почти наверняка взломан. Срочность + просьба о деньгах = классический триггер. Позвони другу по телефону.',
+     fact:'📊 В 2024 году каждый 7-й взломанный аккаунт Telegram использовался для рассылки просьб о деньгах.'},
+    {type:'Popup',title:'«Ваш компьютер заражён!»',text:'На экране внезапно появляется яркое всплывающее окно.',
+     from:'Всплывающее окно в браузере',subj:'',
+     body:'<rf>⚠️ КРИТИЧЕСКАЯ УГРОЗА!</rf><br><br>Ваш компьютер заражён <sus>3 вирусами</sus>. Данные под угрозой.<br><br>Немедленно позвоните: <rf>☎ 8-800-XXX (Microsoft Support)</rf><br><br><rf>НЕ ВЫКЛЮЧАЙТЕ КОМПЬЮТЕР!</rf>',
+     choices:[{t:'Позвонить — Microsoft предупреждает',c:false},{t:'Закрыть вкладку и запустить свой антивирус',c:true},{t:'Перезагрузить компьютер',c:false},{t:'Скачать предложенную программу',c:false}],
+     ok:'Правильно! Microsoft никогда не уведомляет через браузерные окна. Это scareware — закрой вкладку и ничего не скачивай.',
+     no:'Это scareware! Позвонив, попадёшь к мошенникам, требующим деньги за «лечение». Microsoft не рассылает таких предупреждений.',
+     fact:'📊 Мошенники «техподдержки» зарабатывают более $1 млрд в год. Средний ущерб — $200–500 с жертвы.'},
+    {type:'Email',title:'«Выигрыш» в лотерею',text:'Пришло неожиданное письмо на e-mail.',
+     from:'info@<rf>lucky-winner-prizes.com</rf>',subj:'🎉 Вы выиграли 500 000 ₽!',
+     body:'Поздравляем! Ваш e-mail стал победителем розыгрыша.<br><br>Для получения приза переведите <sus>комиссию 990 ₽</sus> на карту и пришлите фото паспорта.<br><br><rf>Предложение действует 48 часов!</rf>',
+     choices:[{t:'Заплатить комиссию — 990 ₽ это мало за 500 тысяч',c:false},{t:'Проигнорировать и удалить письмо',c:true},{t:'Уточнить детали розыгрыша',c:false},{t:'Переслать другу, чтобы он тоже получил',c:false}],
+     ok:'Верно! Классическая схема «предоплата приза». Ты не участвовал ни в какой лотерее. Комиссия — это просто кража денег, после оплаты пришлют запрос ещё раз.',
+     no:'Это мошенничество! Легальные розыгрыши не требуют предоплаты. Паспортные данные позволят оформить кредит на твоё имя.',
+     fact:'📊 Схема «нигерийское письмо» и её вариации ежегодно приносят мошенникам сотни миллионов. В РФ ущерб от призовых мошенничеств в 2024 г. — 3,2 млрд ₽.'},
+    {type:'QR-код',title:'QR-код на листовке',text:'На столбе листовка: «Получи скидку 50% в нашем магазине — отсканируй QR!»',
+     from:'Листовка на улице',subj:'',
+     body:'QR-код ведёт на адрес: <rf>magnit-bonus-2024.store/scan</rf><br><br>Сайт просит <sus>войти через ВКонтакте</sus> для активации скидки.',
+     choices:[{t:'Войти через ВКонтакте — хочу скидку',c:false},{t:'Открыть официальный сайт магазина вручную и проверить акцию',c:true},{t:'Отсканировать и просто посмотреть',c:false},{t:'Ввести e-mail вместо соцсети',c:false}],
+     ok:'Правильно! QR-код может вести куда угодно. Домен не принадлежит «Магниту». Вход через соцсеть отдаёт мошенникам доступ к аккаунту.',
+     no:'QR-коды — инструмент фишинга. Никогда не авторизуйся через соцсети на неизвестных сайтах.',
+     fact:'📊 QR-фишинг («квишинг») вырос в 2023–2024 гг. на 587%. Смартфоны не показывают полный URL до перехода.'}
+  ]},
+  social:{name:'СОЦИНЖЕНЕРИЯ',color:'#ffb300',items:[
+    {type:'Срочность',title:'«Переведи деньги сейчас!»',text:'Звонит «мама». Голос взволнованный.',
+     from:'Мама — входящий звонок',subj:'',
+     body:'«Сынок, я попала в аварию! Срочно нужны деньги на адвоката.<br><br>Переведи <rf>30 000 ₽ прямо сейчас</rf>.<br><br>И <sus>никому не говори пока</sus> — папа расстроится. Вот реквизиты...»',
+     choices:[{t:'Перевести немедленно — мама в беде',c:false},{t:'Перезвонить маме на её настоящий номер самостоятельно',c:true},{t:'Попросить больше деталей об аварии',c:false},{t:'Позвонить папе',c:false}],
+     ok:'Верно! Два красных флага: крайняя срочность и «никому не говори» — классические манипуляции. Всегда верифицируй, позвонив на известный тебе номер.',
+     no:'Это «схема с мамой». Злоумышленники звонят наугад или клонируют голос. Перезвони маме на её настоящий номер.',
+     fact:'📊 Мошенничество с имитацией родственников входит в топ-5 схем в России. Жертвы — люди от 20 до 50 лет.'},
+    {type:'Авторитет',title:'«Майор» требует данные',text:'Серьёзный голос представляется офицером МВД.',
+     from:'+7 (495) МВД... — Звонок',subj:'',
+     body:'«Майор Соколов, следственный отдел МВД. Ваши данные фигурируют в деле о мошенничестве.<br><br>Для исключения из подозреваемых — <sus>назовите номер паспорта и СНИЛС</sus>.<br><br><rf>Отказ — препятствие следствию.</rf>»',
+     choices:[{t:'Назвать данные — отказывать полиции опасно',c:false},{t:'Попросить официальную повестку по почте',c:false},{t:'Завершить звонок и позвонить в дежурную часть самостоятельно',c:true},{t:'Попросить назвать номер дела',c:false}],
+     ok:'Правильно! Следователи вызывают повесткой, не звонят с просьбой о данных. По телефону называть паспортные данные незнакомцу закон не обязывает.',
+     no:'Классический претекстинг с авторитетной фигурой. СНИЛС и паспорт используются для оформления кредитов. Вешай трубку.',
+     fact:'📊 Мошенники «под видом силовиков» украли у россиян в 2023–2024 гг. свыше 20 млрд рублей.'},
+    {type:'Доксинг',title:'Анонимный шантаж',text:'Незнакомец во ВКонтакте пишет личное сообщение.',
+     from:'Незнакомец — ВКонтакте',subj:'',
+     body:'«Я знаю твой адрес: <sus>[ул. Ленина, д. ...]</sus>, школу, расписание.<br><br>Видел фото с геотегами.<br><br><rf>Переведи 5000 ₽ — или опубликую всё о тебе и твоей семье.</rf>»',
+     choices:[{t:'Перевести — лишь бы отстал',c:false},{t:'Написать что-нибудь резкое в ответ',c:false},{t:'Не отвечать, заблокировать, сохранить скриншоты, сообщить взрослым и в полицию',c:true},{t:'Попытаться выяснить, кто это',c:false}],
+     ok:'Верно! Алгоритм: не платить (это провоцирует новые требования), не отвечать, заблокировать, сохранить доказательства, сообщить взрослым и в полицию.',
+     no:'Перевод никогда не останавливает шантажистов. Правильно: молчание + блокировка + скриншоты + полиция.',
+     fact:'📊 Доксинг и шантаж — статьи 163 и 137 УК РФ. Максимальное наказание — до 7 лет.'},
+    {type:'Взаимность',title:'«Бесплатная» помощь с ПК',text:'В Telegram-чате по помощи с компьютерами пишет активный участник.',
+     from:'ТехноПомощь — Telegram',subj:'',
+     body:'«Вижу твою проблему. Я сисадмин, 10 лет опыта.<br><br>Давай подключусь удалённо — установи <sus>AnyDesk</sus> и скинь код.<br><br><rf>Бесплатно помогу за 5 минут!</rf>»',
+     choices:[{t:'Установить и дать код — помощь же бесплатная',c:false},{t:'Попросить сначала познакомиться по видеосвязи',c:false},{t:'Отказаться: давать удалённый доступ незнакомцам опасно',c:true},{t:'Попросить сначала помочь без удалённого доступа',c:false}],
+     ok:'Правильно! Удалённый доступ = полный контроль над устройством. Незнакомцу — никогда.',
+     no:'Удалённый доступ от незнакомца = доступ ко всем файлам, паролям и банковским данным. Классическая схема фейковой техподдержки.',
+     fact:'📊 Мошенничество через удалённый доступ выросло в РФ на 340% за 2022–2024 гг.'},
+    {type:'Фрейминг',title:'«Все так делают»',text:'Одноклассник показывает переписку в общем чате.',
+     from:'Общий чат класса — ВКонтакте',subj:'',
+     body:'«Ребята, нашёл сайт где раздают Steam-ключи бесплатно.<br><br>Нужно только <sus>войти через Steam-аккаунт</sus>.<br><br>Я уже взял 3 игры! <rf>Заходите все!</rf>»',
+     choices:[{t:'Зайти — одноклассник не обманет',c:false},{t:'Проверить URL — если это store.steampowered.com, то нормально',c:false},{t:'Не переходить: авторизация через Steam на стороннем сайте — кража аккаунта',c:true},{t:'Попросить скриншот, как он получил ключи',c:false}],
+     ok:'Верно! Социальное доказательство — мощная манипуляция. Авторизация через Steam на чужом сайте передаёт мошенникам токен сессии. Аккаунт будет украден мгновенно.',
+     no:'Это Steam-фишинг через OAuth-подмену. Одноклассника, скорее всего, тоже уже обокрали и рассылают сообщения от его имени.',
+     fact:'📊 Steam-аккаунты — самая популярная цель кражи в геймерском сообществе. В 2024 г. похищено 77 000 аккаунтов только через фишинговые OAuth-страницы.'},
+    {type:'Дефицит',title:'«Только для вас и только сейчас»',text:'Приходит e-mail от «известного магазина».',
+     from:'promo@<rf>eldorado-sale-special.ru</rf>',subj:'Персональная скидка 80% — истекает через 2 часа',
+     body:'Иван, только для вас! Из-за технической ошибки на складе — <rf>iPhone 15 за 12 900 ₽</rf>.<br><br>Оплатите предоплату <sus>2 000 ₽</sus> для бронирования прямо сейчас.<br><br><rf>Через 2 часа предложение исчезнет навсегда!</rf>',
+     choices:[{t:'Оплатить — такой шанс упускать нельзя',c:false},{t:'Перейти на сайт через поиск и проверить акцию',c:false},{t:'Удалить: цена нереальная, домен не eldorado.ru, давление на срочность',c:true},{t:'Написать в поддержку по ссылке из письма',c:false}],
+     ok:'Верно! Три сигнала обмана: невозможная цена (iPhone за 12 900 ₽), поддельный домен, искусственная срочность. Это классическая ловушка предоплаты.',
+     no:'Предоплата исчезнет вместе с «продавцом». Цена — приманка. Домен eldorado-sale-special.ru не имеет отношения к реальному магазину.',
+     fact:'📊 Мошенничество с предоплатой товаров — второй по распространённости вид онлайн-обмана в России. Ущерб в 2024 году — 18 млрд ₽.'}
+  ]},
+  advanced:{name:'ИИ-УГРОЗЫ',color:'#a855f7',items:[
+    {type:'Дипфейк',title:'«Голос директора» требует перевода',text:'Бухгалтер компании получает звонок с номера директора. Голос — точь-в-точь.',
+     from:'Директор Иванов — Звонок',subj:'',
+     body:'«Маша, срочно! Переведи <rf>2 000 000 ₽</rf> на этот счёт прямо сейчас.<br><br>Контрагент ждёт, я на переговорах.<br><br><sus>Никому не говори пока</sus> — оформлю потом.<br><br>Записывай реквизиты...»',
+     choices:[{t:'Выполнить — голос директора точно его',c:false},{t:'Сказать, что нужна письменная заявка по регламенту',c:false},{t:'Завершить звонок и перезвонить директору на личный номер',c:true},{t:'Перевести половину — вдруг правда',c:false}],
+     ok:'Правильно! Дипфейк-аудио в 2024 году доступно любому за 10 минут. Голос — больше не доказательство личности. Любые крупные операции — только с письменного подтверждения.',
+     no:'Именно так работает дипфейк-мошенничество. В 2024 году сотрудница банка в Гонконге перевела $25 млн — все участники видеоконференции были дипфейками.',
+     fact:'📊 По данным IBM (2024), ИИ-фишинг эффективнее традиционного на 38%. Дипфейк-голос создаётся за 3 секунды образца.'},
+    {type:'ИИ-фишинг',title:'Персональное письмо от «работодателя»',text:'Ты ищешь работу. Пришло письмо — идеально персонализированное.',
+     from:'hr@tech-hiring-agency.com',subj:'Приглашение на интервью — Senior Developer',
+     body:'Дорогой Савва!<br><br>Нашли твоё резюме на HH. Твой опыт в Python впечатляет.<br><br>Для подтверждения — пройди <sus>верификацию по ссылке</sus> и загрузи копию паспорта.<br><br><rf>→ secure-techcorp-verify.com</rf><br><br>С уважением, Анна Соколова, HR',
+     choices:[{t:'Перейти — письмо знает мои данные, значит настоящее',c:false},{t:'Найти официальный сайт компании и проверить контакты',c:true},{t:'Загрузить паспорт — нормальная практика при найме',c:false},{t:'Написать ответ и попросить больше информации',c:false}],
+     ok:'Отлично! ИИ собрал данные из резюме и соцсетей и создал убедительное письмо. Всегда проверяй домен независимо. Паспорт на первом контакте — никогда.',
+     no:'ИИ-спирфишинг. Нейросеть проанализировала твоё резюме и создала персональное письмо. Домен — фейк. Паспорт на первом контакте — красный флаг.',
+     fact:'📊 ИИ создаёт персонализированное фишинговое письмо за 30 секунд. Эффективность на 38% выше стандартного.'},
+    {type:'Криптоджекинг',title:'Ноутбук стал тормозить',text:'Несколько недель ноутбук греется, тормозит и быстро садится. Ничего не устанавливал.',
+     from:'Симптомы устройства',subj:'',
+     body:'— Процессор загружен на <rf>85–100%</rf> в простое<br>— Температура корпуса выше обычного<br>— Батарея разряжается <sus>в 2 раза быстрее</sus><br>— Кулеры шумят постоянно<br>— Недавно посещал новые сайты с играми',
+     choices:[{t:'Старый ноутбук — ничего не делать',c:false},{t:'Переустановить Windows',c:false},{t:'Проверить диспетчер задач, запустить антивирус, проверить расширения браузера',c:true},{t:'Купить новый ноутбук',c:false}],
+     ok:'Правильно! Симптомы криптоджекинга. Алгоритм: диспетчер задач → антивирус → проверка расширений браузера → удаление подозрительного.',
+     no:'Классические симптомы криптоджекинга. Вредоносный скрипт на сайте использует твой процессор для майнинга. Антивирус и проверка расширений — первые шаги.',
+     fact:'📊 Криптоджекинг может длиться месяцами незамеченным. Дополнительный расход электричества — до 300 кВт·ч в месяц.'},
+    {type:'Дипфейк-фото',title:'Фото из «нейросети»',text:'В соцсети незнакомец присылает твоё фото якобы из нейросети.',
+     from:'Незнакомец — Instagram',subj:'',
+     body:'«Нашёл твою фотку в базе утечки, там тысячи таких.<br><br><rf>Кстати, вот твой адрес и телефон.</rf><br><br>За <sus>3000 ₽</sus> удалю всё из базы.»',
+     choices:[{t:'Заплатить — лишь бы данные удалил',c:false},{t:'Потребовать доказать, что база существует',c:false},{t:'Игнорировать, заблокировать, сообщить в поддержку соцсети',c:true},{t:'Попытаться выкупить «базу» целиком',c:false}],
+     ok:'Верно! Это шантаж с блефом. 99% таких «баз» не существует. Оплата только подтвердит твой номер телефона и провоцирует новые требования.',
+     no:'Это виртуальный шантаж. Оплата не решит проблему — мошенник придёт снова с новыми требованиями. Блокировка и жалоба — правильный ответ.',
+     fact:'📊 ИИ-инструменты позволяют генерировать убедительные «персональные» угрозы массово. В 2024 г. подобный шантаж вырос на 210%.'},
+    {type:'Социнженерия+ИИ',title:'Голосовое сообщение от «друга»',text:'В WhatsApp пришло голосовое — явно голос твоего друга Максима.',
+     from:'Максим — WhatsApp',subj:'',
+     body:'[Голосовое 0:12] «Макс» просит срочно купить <sus>подарочные карты iTunes</sus> на 8000 ₽ и прислать коды — «у него сломана карта, вернёт завтра».',
+     choices:[{t:'Купить — голос точно Максима',c:false},{t:'Написать текстом: «Ты сам?»',c:false},{t:'Позвонить Максиму голосом на его настоящий номер для проверки',c:true},{t:'Отправить 4000 ₽ — на всякий случай меньше',c:false}],
+     ok:'Правильно! Дипфейк голоса синтезируется из аудиозаписей соцсетей. Просьба купить подарочные карты — универсальный красный флаг любого мошенничества.',
+     no:'Дипфейк-голос уже доступен мошенникам бесплатно. Подарочные карты — любимый инструмент обмана: их нельзя отозвать после передачи кодов.',
+     fact:'📊 Просьба «купи подарочные карты» — сигнал мошенничества в 100% случаев. Ни один легитимный человек или организация так не делает.'}
+  ]}
+};
+
+const CL=[
+  {s:'🔑 Пароли и аккаунты',items:['Я использую уникальный пароль для каждого важного аккаунта','Все мои пароли длиннее 12 символов (буквы + цифры + символы)','Я использую менеджер паролей (Bitwarden, 1Password и др.)','На банке, почте, Госуслугах включена двухфакторная аутентификация','Я не храню пароли в браузере на чужих устройствах']},
+  {s:'📱 Социальные сети',items:['В моих профилях закрыт доступ для незнакомцев','Я не публикую адрес, геолокацию, школу или работу','Я не принимаю заявки в друзья от незнакомцев без причины','Я не публикую фото документов, билетов, посылок']},
+  {s:'🎣 Распознавание угроз',items:['Я проверяю домен сайта перед вводом данных','Код из SMS я не называю никому — даже «сотрудникам банка»','При звонке из банка я перезваниваю сам по номеру с карты','Я не перехожу по ссылкам из писем — открываю сайты напрямую']},
+  {s:'💻 Устройства и ПО',items:['На всех устройствах установлены последние обновления ОС','Используется антивирус или встроенная защита Windows','Экран блокируется паролем или биометрией','Я не подключаюсь к публичному Wi-Fi для банковских операций без VPN']},
+  {s:'🚨 Реакция на инциденты',items:['Я знаю, как сообщить о мошенничестве (банк + полиция)','У меня есть резервные копии важных данных','Я регулярно проверяю аккаунты на подозрительные входы']}
+];
+
+const ICU_QUESTIONS = [
+  {
+    cat:'passwords',
+    catName:'Пароли',
+    q:'Как ты создаёшь пароли для новых аккаунтов?',
+    opts:[
+      {t:'Использую менеджер паролей — уникальный сложный пароль для каждого сайта', risk:0},
+      {t:'Придумываю разные пароли, но иногда повторяю похожие', risk:1},
+      {t:'Использую один-два надёжных пароля на все сайты', risk:2},
+      {t:'Использую простые пароли — имя, дата рождения, 123456', risk:3}
+    ]
+  },
+  {
+    cat:'passwords',
+    catName:'Пароли',
+    q:'Включена ли двухфакторная аутентификация на важных аккаунтах (банк, e-mail, Госуслуги)?',
+    opts:[
+      {t:'Да, на всех важных аккаунтах включена 2FA через приложение', risk:0},
+      {t:'Только на банке, остальное — нет', risk:1},
+      {t:'Слышал, но не разбирался как включить', risk:2},
+      {t:'Нет, не использую — слишком сложно', risk:3}
+    ]
+  },
+  {
+    cat:'phishing',
+    catName:'Фишинг',
+    q:'Пришло срочное письмо от «банка» со ссылкой «подтвердите данные». Твои действия?',
+    opts:[
+      {t:'Удалю письмо и позвоню в банк по номеру с карты', risk:0},
+      {t:'Перейду по ссылке, но только посмотрю, ничего не введу', risk:1},
+      {t:'Отвечу письмом с просьбой объяснить подробнее', risk:2},
+      {t:'Перейду и введу данные — раз банк просит, надо выполнить', risk:3}
+    ]
+  },
+  {
+    cat:'phishing',
+    catName:'Фишинг',
+    q:'Как ты определяешь, что сайт настоящий, перед вводом пароля?',
+    opts:[
+      {t:'Проверяю точный домен в адресной строке и наличие HTTPS', risk:0},
+      {t:'Смотрю, есть ли замок HTTPS — значит безопасно', risk:1},
+      {t:'Если сайт выглядит знакомо — ввожу данные', risk:2},
+      {t:'Не проверяю — раз открылось, значит нормально', risk:3}
+    ]
+  },
+  {
+    cat:'social',
+    catName:'Социнженерия',
+    q:'Незнакомец звонит, представляется «офицером полиции» и требует данные паспорта для «проверки». Ты:',
+    opts:[
+      {t:'Вешаю трубку и самостоятельно звоню в дежурную часть по 102', risk:0},
+      {t:'Спрашиваю имя и должность, потом решаю', risk:1},
+      {t:'Прошу прислать официальный запрос, но продолжаю разговор', risk:2},
+      {t:'Называю данные — нельзя отказывать полиции', risk:3}
+    ]
+  },
+  {
+    cat:'social',
+    catName:'Социнженерия',
+    q:'Друг в Telegram просит срочно перевести деньги — «телефон сломался, верну завтра». Ты:',
+    opts:[
+      {t:'Звоню другу на мобильный для проверки, только потом решаю', risk:0},
+      {t:'Пишу уточняющие вопросы в том же чате', risk:1},
+      {t:'Перевожу небольшую сумму — вдруг правда нужна помощь', risk:2},
+      {t:'Перевожу сразу — друг же просит', risk:3}
+    ]
+  },
+  {
+    cat:'devices',
+    catName:'Устройства',
+    q:'Как часто ты устанавливаешь обновления операционной системы и приложений?',
+    opts:[
+      {t:'Автоматически или сразу при появлении уведомления', risk:0},
+      {t:'Раз в несколько месяцев, когда вспоминаю', risk:1},
+      {t:'Только когда что-то перестаёт работать', risk:2},
+      {t:'Никогда — обновления мешают работе', risk:3}
+    ]
+  },
+  {
+    cat:'devices',
+    catName:'Устройства',
+    q:'Ты подключился к бесплатному Wi-Fi в кафе. Что делаешь дальше?',
+    opts:[
+      {t:'Использую только для чтения новостей; банк — только через мобильный интернет или VPN', risk:0},
+      {t:'Захожу в соцсети, но стараюсь не вводить пароли', risk:1},
+      {t:'Использую как обычно — интернет есть и ладно', risk:2},
+      {t:'Захожу в мобильный банк и провожу операции — удобно же', risk:3}
+    ]
+  },
+  {
+    cat:'awareness',
+    catName:'Осведомлённость',
+    q:'Что такое «двухфакторная аутентификация»?',
+    opts:[
+      {t:'Подтверждение входа двумя независимыми способами (пароль + код из приложения/SMS)', risk:0},
+      {t:'Два разных пароля для одного аккаунта', risk:1},
+      {t:'Антивирус плюс брандмауэр', risk:2},
+      {t:'Не знаю', risk:3}
+    ]
+  },
+  {
+    cat:'awareness',
+    catName:'Осведомлённость',
+    q:'Ты получил e-mail: «Ваш аккаунт взломан, срочно перейдите по ссылке!» Как определить фишинг?',
+    opts:[
+      {t:'Смотрю на реальный домен отправителя и адрес ссылки; никогда не кликаю напрямую', risk:0},
+      {t:'Если письмо выглядит официально — скорее настоящее', risk:1},
+      {t:'Если знакомое имя компании в теме — доверяю', risk:2},
+      {t:'Перехожу по ссылке — раз написали, значит важно', risk:3}
+    ]
+  }
+];
+
+const SORT_TASKS = [
+  {
+    id:'sort1',
+    title:'Порядок действий при получении подозрительного звонка из «банка»',
+    desc:'Перетащи шаги в правильном порядке (сверху — первое действие).',
+    items:[
+      {id:'s1a', text:'Немедленно завершить звонок, не отвечая на вопросы'},
+      {id:'s1b', text:'Найти номер банка на обратной стороне карты или на официальном сайте'},
+      {id:'s1c', text:'Самостоятельно позвонить в банк по официальному номеру'},
+      {id:'s1d', text:'Сообщить специалисту о подозрительном звонке'},
+      {id:'s1e', text:'При необходимости — заблокировать карту через приложение или оператора'}
+    ],
+    correct:['s1a','s1b','s1c','s1d','s1e']
+  },
+  {
+    id:'sort2',
+    title:'Порядок действий при обнаружении вредоносной программы на ПК',
+    desc:'Расставь шаги в правильном порядке реагирования на заражение.',
+    items:[
+      {id:'s2a', text:'Отключить ПК от интернета (Wi-Fi/кабель)'},
+      {id:'s2b', text:'Запустить полную проверку антивирусом в офлайн-режиме'},
+      {id:'s2c', text:'Сменить пароли от всех аккаунтов с другого устройства'},
+      {id:'s2d', text:'Удалить обнаруженные угрозы и проверить автозагрузку'},
+      {id:'s2e', text:'Восстановить данные из резервной копии при необходимости'}
+    ],
+    correct:['s2a','s2b','s2c','s2d','s2e']
+  }
+];
+
+const PAIR_TASKS = [
+  {
+    id:'pair1',
+    title:'Сопоставь термин с определением',
+    desc:'Кликни на термин слева, затем на соответствующее определение справа.',
+    pairs:[
+      {term:'Фишинг',def:'Мошеннические письма и сайты для кражи данных'},
+      {term:'Вишинг',def:'Голосовые звонки с целью обмана и манипуляции'},
+      {term:'Дипфейк',def:'Синтетическое медиа, созданное нейросетью для подмены личности'},
+      {term:'2FA',def:'Двухфакторная аутентификация — второй уровень проверки входа'},
+      {term:'Социнженерия',def:'Манипуляция человеком для получения доступа или данных'},
+      {term:'Криптоджекинг',def:'Тайное использование чужого процессора для майнинга'}
+    ]
+  }
+];
+
+let state={score:0,correct:0,total:0,mod:null,idx:0,answered:false};
+let icuAnswers={};
+let sortStates={};
+let pairState={};
+
+function goHome(){showPhase('ph-home');state.mod=null;}
+function retryMod(){
+  if(state.mod==='icutest'){startModule('icutest');}
+  else if(state.mod==='checklist'){startModule('checklist');}
+  else if(state.mod==='matching'){startModule('matching');}
+  else{startModule(state.mod);}
+}
+function showPhase(id){document.querySelectorAll('.phase').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo({top:0,behavior:'smooth'});}
+function updateNav(){document.getElementById('nscore').textContent=state.score;document.getElementById('ncorrect').textContent=state.total?state.correct+'/'+state.total:'0/0';}
+
+function startModule(id){
+  state.mod=id;
+  if(id==='checklist'){renderCL();showPhase('ph-checklist');return;}
+  if(id==='icutest'){icuAnswers={};renderICU();showPhase('ph-icutest');return;}
+  if(id==='matching'){renderMatching();showPhase('ph-matching');return;}
+  state.idx=0;state.answered=false;
+  renderSC();showPhase('ph-scenario');
+}
+
+function renderSC(){
+  const mod=MODS[state.mod],items=mod.items,sc=items[state.idx],n=items.length;
+  document.getElementById('pfill').style.width=Math.round(state.idx/n*100)+'%';
+  document.getElementById('mod-badge').textContent=mod.name;
+  document.getElementById('sc-title').textContent='Сценарий '+(state.idx+1);
+  document.getElementById('sc-ct').textContent=(state.idx+1)+' / '+n;
+  const L=['А','Б','В','Г'];
+  const fix=s=>s.replace(/<rf>/g,'<span class="rf">').replace(/<\/rf>/g,'</span>').replace(/<sus>/g,'<span class="sus">').replace(/<\/sus>/g,'</span>');
+  document.getElementById('sc-body').innerHTML=`
+    <div class="sc-box">
+      <div class="sc-type">${sc.type}</div>
+      <h3>${sc.title}</h3>
+      <p>${sc.text}</p>
+      <div class="msg"><div class="mh">От: <span>${fix(sc.from)}</span>${sc.subj?' &nbsp;|&nbsp; Тема: '+sc.subj:''}</div>${fix(sc.body)}</div>
+    </div>
+    <div class="choices">${sc.choices.map((c,i)=>`<button class="cb" onclick="answer(${i})" id="cb${i}"><span class="cl">${L[i]}</span><span>${c.t}</span></button>`).join('')}</div>`;
+  const fb=document.getElementById('fb-box');fb.className='fb';fb.innerHTML='';
+  document.getElementById('next-row').style.display='none';
+  state.answered=false;
+}
+
+function answer(idx){
+  if(state.answered)return;
+  state.answered=true;
+  const sc=MODS[state.mod].items[state.idx];
+  const ok=sc.choices[idx].c;
+  state.total++;if(ok){state.correct++;state.score+=10;}
+  updateNav();
+  sc.choices.forEach((c,i)=>{
+    const b=document.getElementById('cb'+i);b.disabled=true;
+    if(c.c)b.classList.add('ok');else if(i===idx&&!ok)b.classList.add('no');else b.classList.add('dim');
+  });
+  const fb=document.getElementById('fb-box');
+  fb.className='fb '+(ok?'ok':'no')+' show';
+  fb.innerHTML=`<div class="fbt">${ok?'✓ ВЕРНО!':'✗ НЕВЕРНО'}</div><p>${ok?sc.ok:sc.no}</p><div class="fact">${sc.fact}</div>`;
+  const isLast=state.idx>=MODS[state.mod].items.length-1;
+  document.getElementById('next-row').style.display='flex';
+  document.getElementById('next-btn').textContent=isLast?'Посмотреть результат →':'Следующий →';
+}
+
+function nextScenario(){
+  if(state.idx>=MODS[state.mod].items.length-1){showModResult();return;}
+  state.idx++;renderSC();
+}
+
+function showModResult(){
+  const pct=state.total?Math.round(state.correct/state.total*100):0;
+  const li=pct<50?0:pct<80?1:2;
+  const cols=['#ff3e6c','#ffb300','#39ff85'];
+  const lvls=['КРИТИЧЕСКИЙ УРОВЕНЬ','СРЕДНИЙ УРОВЕНЬ','ВЫСОКИЙ УРОВЕНЬ'];
+  const descs=['Требуется серьёзная работа над навыками. Пройди тренировку снова!','Неплохо! Базовые угрозы знакомы. Попробуй ещё раз.','Отлично! Твой цифровой иммунитет на высоком уровне.'];
+  const c=cols[li];
+  const tips=['<b>Правило №1:</b> Код из SMS — только тебе.','<b>Правило №2:</b> Срочность = тревога. Замедлись.','<b>Правило №3:</b> Проверяй домен вручную.','<b>Правило №4:</b> Голос в трубке — не доказательство личности.'];
+  document.getElementById('res-body').innerHTML=`
+    <div class="rc" style="border-color:${c}"><span class="rs" style="color:${c}">${pct}%</span><span class="rl">ВЕРНО</span></div>
+    <div class="rlvl" style="color:${c}">${lvls[li]}</div>
+    <div class="rdesc">${descs[li]}</div>
+    <div class="rbk"><h3>Статистика сессии</h3>
+      <div class="bdi"><span class="bdl">Правильных ответов</span><div class="bdb"><div class="bdf" style="width:${pct}%;background:${c}"></div></div><span class="bdv">${state.correct}</span></div>
+      <div class="bdi"><span class="bdl">Ошибок</span><div class="bdb"><div class="bdf" style="width:${100-pct}%;background:var(--a2)"></div></div><span class="bdv">${state.total-state.correct}</span></div>
+    </div>
+    <div class="sh" style="margin-top:8px;"><span class="sn-badge">СОВЕТЫ</span><h2>Ключевые правила</h2></div>
+    ${tips.map(t=>`<div class="tip">${t}</div>`).join('')}`;
+  showPhase('ph-result');
+}
+
+function renderCL(){
+  document.getElementById('cl-body').innerHTML=CL.map((sec,si)=>`
+    <div class="cls"><h3>${sec.s}</h3>
+    ${sec.items.map((item,ii)=>`<div class="ci-item" id="ci-${si}-${ii}" onclick="toggleCL(${si},${ii})"><div class="cbox"></div><span class="ct">${item}</span></div>`).join('')}
+    </div>`).join('');
+}
+
+function toggleCL(si,ii){document.getElementById(`ci-${si}-${ii}`).classList.toggle('checked');}
+
+function showCheckResult(){
+  let total=0,checked=0;
+  CL.forEach((sec,si)=>{sec.items.forEach((_,ii)=>{total++;if(document.getElementById(`ci-${si}-${ii}`).classList.contains('checked'))checked++;});});
+  const pct=Math.round(checked/total*100);
+  const ivu=100-pct;
+  const li=pct<40?0:pct<70?1:2;
+  const cols=['#ff3e6c','#ffb300','#39ff85'];
+  const lvls=['КРИТИЧЕСКИЙ','СРЕДНИЙ','ВЫСОКИЙ'];
+  const c=cols[li];
+  document.getElementById('res-body').innerHTML=`
+    <div class="rc" style="border-color:${c}"><span class="rs" style="color:${c}">${pct}%</span><span class="rl">ЗАЩИТА</span></div>
+    <div class="rlvl" style="color:${c}">УРОВЕНЬ: ${lvls[li]}</div>
+    <div class="rdesc">Индекс цифровой уязвимости (ИЦУ): <b style="color:${c}">${ivu}%</b></div>
+    <div class="sh" style="margin-top:8px;"><span class="sn-badge">ПЛАН</span><h2>С чего начать</h2></div>
+    <div class="tip"><b>Приоритет 1:</b> Менеджер паролей.</div>
+    <div class="tip"><b>Приоритет 2:</b> 2FA на почте и банке.</div>`;
+  showPhase('ph-result');
+}
+
+function renderICU(){
+  icuAnswers={};
+  const html=ICU_QUESTIONS.map((q,qi)=>`
+    <div class="icu-q" id="icuq-${qi}">
+      <div class="icu-qnum">ВОПРОС ${qi+1} / ${ICU_QUESTIONS.length}</div>
+      <h3>${q.q}</h3>
+      <div class="icu-opts">
+        ${q.opts.map((o,oi)=>`
+          <button class="icu-opt" id="icuopt-${qi}-${oi}" onclick="selectICU(${qi},${oi},${o.risk})">
+            <span class="icu-dot"></span>${o.t}
+          </button>`).join('')}
+      </div>
+    </div>`).join('');
+  document.getElementById('icu-questions').innerHTML=html;
+}
+
+function selectICU(qi,oi,risk){
+  ICU_QUESTIONS[qi].opts.forEach((_,i)=>{
+    document.getElementById(`icuopt-${qi}-${i}`).classList.remove('sel');
+  });
+  document.getElementById(`icuopt-${qi}-${oi}`).classList.add('sel');
+  icuAnswers[qi]={risk,cat:ICU_QUESTIONS[qi].cat};
+  document.getElementById(`icuq-${qi}`).classList.add('answered');
+}
+
+function calcICU(){
+  const answered=Object.keys(icuAnswers).length;
+  if(answered<ICU_QUESTIONS.length){
+    alert(`Ответь на все вопросы!`);
+    return;
+  }
+  let totalRisk=0, totalMax=ICU_QUESTIONS.length*3;
+  Object.values(icuAnswers).forEach(a=>totalRisk+=a.risk);
+  const icu=Math.round(totalRisk/totalMax*100);
+  const protection=100-icu;
+  const c=icu>65?'#ff3e6c':icu>35?'#ffb300':'#39ff85';
+  const circumference=2*Math.PI*70;
+  const offset=circumference*(1-protection/100);
+
+  document.getElementById('res-body').innerHTML=`
+    <div class="icu-ring">
+      <svg viewBox="0 0 170 170">
+        <circle class="icu-ring-bg" cx="85" cy="85" r="70"/>
+        <circle class="icu-ring-fill" cx="85" cy="85" r="70" stroke="${c}" stroke-dasharray="${circumference}" stroke-dashoffset="${circumference}" id="icu-ring-anim"/>
+      </svg>
+      <div class="icu-ring-text">
+        <span class="icu-ring-val" style="color:${c}">${icu}%</span>
+        <span class="icu-ring-sub">ИЦУ</span>
+      </div>
+    </div>
+    <div class="rdesc">Твой Индекс цифровой уязвимости: ${icu}%</div>`;
+  setTimeout(()=>{document.getElementById('icu-ring-anim').style.strokeDashoffset=offset;},100);
+  showPhase('ph-result');
+}
+
+function renderMatching(){
+  sortStates={};
+  pairState={selectedTerm:null,matched:{}};
+  let html='';
+  SORT_TASKS.forEach(task=>{
+    const shuffled=[...task.items].sort(()=>Math.random()-.5);
+    sortStates[task.id]={items:[...shuffled],correct:task.correct};
+    html+=`
+      <div class="match-section">
+        <div class="match-title">${task.title}</div>
+        <div class="sort-list" id="sort-${task.id}">
+          ${shuffled.map((item,i)=>`
+            <div class="sort-item">
+              <span class="sort-num">${i+1}</span>
+              <span class="sort-text">${item.text}</span>
+              <div class="sort-btns">
+                <button class="sort-btn" onclick="moveSortItem('${task.id}','${item.id}',-1)">▲</button>
+                <button class="sort-btn" onclick="moveSortItem('${task.id}','${item.id}',1)">▼</button>
+              </div>
+            </div>`).join('')}
+        </div>
+        <button class="match-check-btn" onclick="checkSort('${task.id}')">Проверить →</button>
+        <div class="match-feedback" id="sort-fb-${task.id}"></div>
+      </div>`;
+  });
+
+  PAIR_TASKS.forEach(task=>{
+    pairState[task.id]={selected:{term:null,def:null},matched:{}};
+    const shuffledDefs=[...task.pairs].map(p=>p.def).sort(()=>Math.random()-.5);
+    html+=`
+      <div class="match-section">
+        <div class="match-title">${task.title}</div>
+        <div class="pairs-grid">
+          <div class="pairs-left">
+            ${task.pairs.map((p,i)=>`<div class="pair-term" id="pterm-${task.id}-${i}" onclick="selectTerm('${task.id}',${i},'${p.def.replace(/'/g,"\\'")}')">${p.term}</div>`).join('')}
+          </div>
+          <div class="pairs-right">
+            ${shuffledDefs.map((def,i)=>`<div class="pair-def" id="pdef-${task.id}-${i}" onclick="selectDef('${task.id}',${i},'${def.replace(/'/g,"\\'")}')">${def}</div>`).join('')}
+          </div>
+        </div>
+        <div class="match-feedback" id="pair-fb-${task.id}"></div>
+      </div>`;
+  });
+  document.getElementById('match-body').innerHTML=html;
+}
+
+function moveSortItem(taskId, itemId, dir) {
+  const st = sortStates[taskId];
+  const idx = st.items.findIndex(x => x.id === itemId);
+  const newIdx = idx + dir;
+  if (newIdx < 0 || newIdx >= st.items.length) return;
+  [st.items[idx], st.items[newIdx]] = [st.items[newIdx], st.items[idx]];
+  rerenderSort(taskId);
+}
+
+function rerenderSort(taskId) {
+  const st = sortStates[taskId];
+  document.getElementById(`sort-${taskId}`).innerHTML = st.items.map((item, i) => `
+    <div class="sort-item">
+      <span class="sort-num">${i + 1}</span>
+      <span class="sort-text">${item.text}</span>
+      <div class="sort-btns">
+        <button class="sort-btn" onclick="moveSortItem('${taskId}','${item.id}',-1)" ${i===0?'disabled':''}>▲</button>
+        <button class="sort-btn" onclick="moveSortItem('${taskId}','${item.id}',1)" ${i===st.items.length-1?'disabled':''}>▼</button>
+      </div>
+    </div>`).join('');
+}
+
+function checkSort(taskId){
+  const st=sortStates[taskId];
+  const allRight=st.items.every((item,i)=>item.id===st.correct[i]);
+  const fb=document.getElementById(`sort-fb-${taskId}`);
+  fb.className='match-feedback '+(allRight?'ok':'no')+' show';
+  fb.textContent=allRight?'✓ Верно!':'✗ Попробуй ещё раз.';
+}
+
+function selectTerm(tid,idx,def){
+  const ps=pairState[tid];
+  if(ps.matched['t'+idx])return;
+  document.querySelectorAll(`#ph-matching .pair-term`).forEach(el=>el.classList.remove('selected'));
+  document.getElementById(`pterm-${tid}-${idx}`).classList.add('selected');
+  ps.selected.term=idx; ps.selected.termDef=def; tryMatchPair(tid);
+}
+
+function selectDef(tid,idx,txt){
+  const ps=pairState[tid];
+  if(ps.matched['d'+idx])return;
+  document.querySelectorAll(`#ph-matching .pair-def`).forEach(el=>el.classList.remove('selected'));
+  document.getElementById(`pdef-${tid}-${idx}`).classList.add('selected');
+  ps.selected.def=idx; ps.selected.defText=txt; tryMatchPair(tid);
+}
+
+function tryMatchPair(tid){
+  const ps=pairState[tid];
+  if(ps.selected.term===null||ps.selected.def===null)return;
+  if(ps.selected.termDef===ps.selected.defText){
+    document.getElementById(`pterm-${tid}-${ps.selected.term}`).classList.add('matched');
+    document.getElementById(`pdef-${tid}-${ps.selected.def}`).classList.add('matched');
+    ps.matched['t'+ps.selected.term]=true; ps.matched['d'+ps.selected.def]=true;
+  }
+  ps.selected={term:null,def:null};
+}
+</script>
+</body>
+</html>
